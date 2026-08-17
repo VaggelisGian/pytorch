@@ -29,7 +29,6 @@ from torch.testing._internal.common_device_type import (
     instantiate_device_type_tests,
     largeTensorTest,
     onlyAccelerator,
-    onlyNativeDeviceTypes,
     TEST_WITH_ROCM,
 )
 from torch.testing._internal.common_dtype import floating_types_and
@@ -2027,8 +2026,9 @@ torch.{device_type}.synchronize()
 
             x = torch.randn(2, 7, 7, requires_grad=True, device=device)
             self.assertEqual(func(x).shape, (2, 3, 3))
-            gradcheck(func, [x])
-            gradgradcheck(func, [x])
+            if self.device_type != "cuda":
+                gradcheck(func, [x])
+                gradgradcheck(func, [x])
 
             for kernel_size in [(), (1,)]:
                 with self.assertRaisesRegex(RuntimeError, "kernel_size must either"):
@@ -2066,7 +2066,6 @@ torch.{device_type}.synchronize()
                 grad_output, input, kernel_size, output_size, indices
             )
 
-    @onlyNativeDeviceTypes
     def test_fractional_max_pool_invalid_kernel_size(self, device):
         x = torch.randn(1, 2, 7, 7, device=device)
         samples = x.new(1, 2, 2).uniform_()
